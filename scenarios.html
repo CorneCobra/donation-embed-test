@@ -28,6 +28,7 @@
         <div class="presets">
             <strong style="font-size:14px">Scenarios:</strong>
             <button type="button" data-q="lang=de-CH">Swiss German</button>
+            <button type="button" data-q="lang=fr-CH">Swiss French</button>
             <button type="button" data-q="lang=de">German</button>
             <button type="button" data-q="lang=fr">French</button>
             <button type="button" data-q="lang=fr&amp;campaign=000092&amp;amount=75">Campaign by code + 75</button>
@@ -39,6 +40,7 @@
         <fieldset>
             <legend>Language page (site prefix)</legend>
             <label><input type="radio" name="lang" value="de-CH"> Swiss German (donate/de-CH)</label>
+            <label><input type="radio" name="lang" value="fr-CH"> Swiss French (donate/fr-CH)</label>
             <label><input type="radio" name="lang" value="de"> German (donate)</label>
             <label><input type="radio" name="lang" value="fr"> French (donate/fr)</label>
         </fieldset>
@@ -77,7 +79,7 @@
         // [C] One test page for every scenario: the choice lives in the URL (?lang=&country=&campaign=&amount=), so each
         // [C] combination is a shareable link. Lightning Out starts once per page, hence Load form reloads the page.
         //
-        const PREFIX = { 'de-CH': 'donate/de-CH', de: 'donate', fr: 'donate/fr' };
+        const PREFIX = { 'de-CH': 'donate/de-CH', 'fr-CH': 'donate/fr-CH', de: 'donate', fr: 'donate/fr' };
         const params = new URLSearchParams(location.search);
         const lang = PREFIX[params.get('lang')] ? params.get('lang') : 'de-CH';
         const country = params.get('country') || 'CHE';
