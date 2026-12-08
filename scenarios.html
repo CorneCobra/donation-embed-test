@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Lightning Out test host – scenarios</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .panel { background: #fff; border-radius: 8px; padding: 12px 16px; margin-bottom: 16px; }
+        .panel fieldset { border: 0; padding: 0; margin: 0 0 10px; }
+        .panel legend { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+        .panel label { display: inline-block; margin: 2px 14px 2px 0; font-size: 14px; }
+        .panel input[type=text] { width: 110px; font: inherit; font-size: 14px; }
+        .presets button, .actions button { font: inherit; font-size: 13px; margin: 2px 6px 2px 0; padding: 4px 10px; border: 1px solid #999; border-radius: 4px; background: #f7f7f7; cursor: pointer; }
+        .actions button.primary { background: #222; color: #fff; border-color: #222; }
+        .current { font-size: 13px; color: #555; margin: 8px 0 0; }
+        details { margin-top: 8px; font-size: 13px; }
+        details pre { background: #222; color: #9f9; padding: 8px; overflow-x: auto; white-space: pre; }
+    </style>
+    <script src="host.js"></script>
+</head>
+<body>
+    <p class="notice">Test page – sandbox only, no real donations. Stripe test card 4242 4242 4242 4242, any future date, any CVC.</p>
+    <h1>Embed test: choose a scenario</h1>
+
+    <form class="panel" id="choose">
+        <div class="presets">
+            <strong style="font-size:14px">Scenarios:</strong>
+            <button type="button" data-q="lang=de-CH">Swiss German</button>
+            <button type="button" data-q="lang=de">German</button>
+            <button type="button" data-q="lang=fr">French</button>
+            <button type="button" data-q="lang=fr&amp;campaign=000092&amp;amount=75">Campaign by code + 75</button>
+            <button type="button" data-q="lang=de&amp;campaign=701UC00000mmfN1YAI&amp;amount=100">Campaign not online + 100</button>
+            <button type="button" data-q="lang=de&amp;country=XXX">Unknown country</button>
+        </div>
+        <fieldset>
+            <legend>Language page (site prefix)</legend>
+            <label><input type="radio" name="lang" value="de-CH"> Swiss German (donate/de-CH)</label>
+            <label><input type="radio" name="lang" value="de"> German (donate)</label>
+            <label><input type="radio" name="lang" value="fr"> French (donate/fr)</label>
+        </fieldset>
+        <fieldset>
+            <legend>Country</legend>
+            <label><input type="radio" name="country" value="CHE"> Switzerland (CHE)</label>
+            <label><input type="radio" name="country" value="XXX"> Unknown (XXX, error screen)</label>
+        </fieldset>
+        <fieldset>
+            <legend>Campaign</legend>
+            <label><input type="radio" name="campaign" value=""> None (fallback campaign)</label>
+            <label><input type="radio" name="campaign" value="000092"> Mailing Code 000092 (available online)</label>
+            <label><input type="radio" name="campaign" value="701UC00000mmfN1YAI"> Christmas Appeal Id (not online: fallback)</label>
+            <label><input type="radio" name="campaign" value="custom"> Other: <input type="text" name="campaignOther" placeholder="code or Id"></label>
+        </fieldset>
+        <fieldset>
+            <legend>Amount when the form opens</legend>
+            <label><input type="radio" name="amount" value=""> None</label>
+            <label><input type="radio" name="amount" value="50"> 50 (a preset)</label>
+            <label><input type="radio" name="amount" value="75"> 75 (free amount)</label>
+            <label><input type="radio" name="amount" value="custom"> Other: <input type="text" name="amountOther" placeholder="e.g. 120"></label>
+        </fieldset>
+        <div class="actions"><button type="submit" class="primary">Load form</button></div>
+        <p class="current" id="current"></p>
+    </form>
+
+    <div id="form"></div>
+    <details>
+        <summary>Embed code for this scenario</summary>
+        <pre id="snippet"></pre>
+    </details>
+    <pre id="log"></pre>
+
+    <script>
+        //
+        // [C] One test page for every scenario: the choice lives in the URL (?lang=&country=&campaign=&amount=), so each
+        // [C] combination is a shareable link. Lightning Out starts once per page, hence Load form reloads the page.
+        //
+        const PREFIX = { 'de-CH': 'donate/de-CH', de: 'donate', fr: 'donate/fr' };
+        const params = new URLSearchParams(location.search);
+        const lang = PREFIX[params.get('lang')] ? params.get('lang') : 'de-CH';
+        const country = params.get('country') || 'CHE';
+        const campaign = params.get('campaign') || '';
+        const amount = params.get('amount') || '';
+        const form = document.getElementById('choose');
+
+        function pick(name, value, otherName) {
+            const radios = [...form.querySelectorAll(`input[name=${name}]`)];
+            const hit = radios.find((r) => r.value === value);
+            if (hit) { hit.checked = true; return; }
+            radios.find((r) => r.value === 'custom').checked = true;
+            form.querySelector(`input[name=${otherName}]`).value = value;
+        }
+        pick('lang', lang);
+        pick('country', country);
+        pick('campaign', campaign, 'campaignOther');
+        pick('amount', amount, 'amountOther');
+
+        function load(query) { location.search = query; }
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const data = new FormData(form);
+            const q = new URLSearchParams({ lang: data.get('lang'), country: data.get('country') });
+            const c = data.get('campaign') === 'custom' ? data.get('campaignOther').trim() : data.get('campaign');
+            const a = data.get('amount') === 'custom' ? data.get('amountOther').trim() : data.get('amount');
+            if (c) q.set('campaign', c);
+            if (a) q.set('amount', a);
+            load(q.toString());
+        });
+        form.querySelectorAll('.presets button').forEach((b) => b.addEventListener('click', () => load(b.dataset.q)));
+
+        const language = lang.startsWith('fr') ? 'fr' : 'de';
+        document.getElementById('current').textContent =
+            `Loaded: ${lang} page, country ${country}, campaign ${campaign || '(none)'}, amount ${amount || '(none)'}`;
+        embed({ language, countryCode: country, sitePrefix: PREFIX[lang], campaign, amount });
+
+        //
+        // [C] The embed code a website would use for this choice (placeholders for the per-environment values)
+        //
+        const inputs = { countryCode: country, language, privacyUrl: 'https://www.example.org/privacy' };
+        if (campaign) inputs.campaign = campaign;
+        if (amount) inputs.amount = amount;
+        document.getElementById('snippet').textContent = [
+            '<script src="SCRIPT_URL" async><\/script>',
+            `<lightning-out-application app-id="APP_ID" org-url="ORG_URL" site-prefix="${PREFIX[lang]}"`,
+            '    components="c-lightning-out-flow-container"></lightning-out-application>',
+            '<c-lightning-out-flow-container flow-api-name="SC_Gift_Transaction_Online_Donation"',
+            '    success-url="https://www.example.org/thank-you" failure-url="https://www.example.org/payment-failed"',
+            `    input-variables='${JSON.stringify(inputs)}'></c-lightning-out-flow-container>`
+        ].join('\n');
+    </script>
+</body>
+</html>
