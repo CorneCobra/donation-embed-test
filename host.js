@@ -13,13 +13,17 @@ function log(text) {
     document.getElementById('log').textContent += `${line}\n`;
 }
 
-function embed({ language, campaignId, sitePrefix = 'donate' }) {
+function embed({ language, campaign, amount, countryCode = 'CHE', sitePrefix = 'donate', privacyUrl = `${BASE}privacy.html`, flowApiName = 'SC_Gift_Transaction_Online_Donation' }) {
     //
-    // [C] Only inputs the flow has: an unknown name stops the flow from starting.
+    // [C] Only inputs the flow has (THF-250 phase 2 contract): an unknown name stops the flow from starting.
+    // [C] countryCode, language and privacyUrl always; campaign (Id or Mailing Code) and amount only when given.
     //
-    const inputs = { countryCode: 'CHE', language };
-    if (campaignId) {
-        inputs.campaignId = campaignId;
+    const inputs = { countryCode, language, privacyUrl };
+    if (campaign) {
+        inputs.campaign = campaign;
+    }
+    if (amount) {
+        inputs.amount = String(amount);
     }
 
     const app = document.createElement('lightning-out-application');
@@ -32,7 +36,7 @@ function embed({ language, campaignId, sitePrefix = 'donate' }) {
     );
 
     const flow = document.createElement('c-lightning-out-flow-container');
-    flow.setAttribute('flow-api-name', 'SC_Gift_Transaction_Online_Donation');
+    flow.setAttribute('flow-api-name', flowApiName);
     flow.setAttribute('success-url', `${BASE}thank-you.html`);
     flow.setAttribute('failure-url', `${BASE}payment-failed.html`);
     flow.setAttribute('input-variables', JSON.stringify(inputs));
