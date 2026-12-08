@@ -33,7 +33,9 @@
             <button type="button" data-q="lang=fr&amp;campaign=000092&amp;amount=75">Campaign by code + 75</button>
             <button type="button" data-q="lang=de&amp;campaign=701UC00000mmfN1YAI&amp;amount=100">Campaign not online + 100</button>
             <button type="button" data-q="lang=de&amp;country=XXX">Unknown country</button>
+            <button type="button" data-q="lang=de-CH&amp;scenario=organisation">Organisation gift</button>
         </div>
+        <p class="current" id="hint"></p>
         <fieldset>
             <legend>Language page (site prefix)</legend>
             <label><input type="radio" name="lang" value="de-CH"> Swiss German (donate/de-CH)</label>
@@ -108,6 +110,15 @@
         });
         form.querySelectorAll('.presets button').forEach((b) => b.addEventListener('click', () => load(b.dataset.q)));
 
+        //
+        // [C] Notes for the tester: the form decides itself what it shows (CHE settings in the sandbox)
+        //
+        const hints = ['The address only appears when the donor ticks the tax certificate box.'];
+        if (params.get('scenario') === 'organisation') {
+            hints.unshift('Organisation gift: on the details screen tick "I am donating on behalf of an organisation" and fill in its name. '
+                + 'Until the Guided Matching ticket is done, the gift still goes to the person; it carries the organisation name and type.');
+        }
+        document.getElementById('hint').textContent = hints.join(' ');
         const language = lang.startsWith('fr') ? 'fr' : 'de';
         document.getElementById('current').textContent =
             `Loaded: ${lang} page, country ${country}, campaign ${campaign || '(none)'}, amount ${amount || '(none)'}`;
