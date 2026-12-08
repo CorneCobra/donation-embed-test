@@ -1,0 +1,9 @@
+/*
+ * Neutral layout for the Lightning Out test host: a plain page with the embedded form and an event log.
+ */
+body { font-family: system-ui, sans-serif; max-width: 720px; margin: 0 auto; padding: 16px; background: #f3f3f3; color: #222; }
+.notice { background: #fff3cd; border: 1px solid #e0c36a; padding: 8px 12px; border-radius: 4px; font-size: 14px; }
+h1 { font-size: 20px; }
+#form { background: #fff; border-radius: 8px; }
+c-lightning-out-flow-container { display: block; }
+#log { font-size: 11px; background: #222; color: #9f9; padding: 8px; white-space: pre-wrap; min-height: 3em; }
