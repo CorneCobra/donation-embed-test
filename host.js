@@ -13,7 +13,7 @@ function log(text) {
     document.getElementById('log').textContent += `${line}\n`;
 }
 
-function embed({ language, campaignId }) {
+function embed({ language, campaignId, sitePrefix = 'donate' }) {
     //
     // [C] Only inputs the flow has: an unknown name stops the flow from starting.
     //
@@ -25,7 +25,7 @@ function embed({ language, campaignId }) {
     const app = document.createElement('lightning-out-application');
     app.setAttribute('app-id', APP_ID);
     app.setAttribute('org-url', ORG_URL);
-    app.setAttribute('site-prefix', 'donate');
+    app.setAttribute('site-prefix', sitePrefix);
     app.setAttribute('components', 'c-lightning-out-flow-container');
     ['lo.application.ready', 'lo.application.error', 'lo.component.ready', 'lo.component.error'].forEach((name) =>
         app.addEventListener(name, (event) => log(`${name} ${event.detail ? JSON.stringify(event.detail) : ''}`))
