@@ -29,8 +29,9 @@
             <strong style="font-size:14px">Scenarios:</strong>
             <button type="button" data-q="lang=de-CH">Swiss German</button>
             <button type="button" data-q="lang=fr-CH">Swiss French</button>
-            <button type="button" data-q="lang=de">German</button>
-            <button type="button" data-q="lang=fr">French</button>
+            <button type="button" data-q="lang=de&amp;country=DEU">Germany</button>
+            <button type="button" data-q="lang=fr&amp;country=FRA">France</button>
+            <button type="button" data-q="lang=de&amp;country=DEU&amp;campaign=000090&amp;amount=50">Germany: campaign by code + 50</button>
             <button type="button" data-q="lang=fr&amp;campaign=000092&amp;amount=75">Campaign by code + 75</button>
             <button type="button" data-q="lang=de&amp;campaign=701UC00000mmfN1YAI&amp;amount=100">Campaign not online + 100</button>
             <button type="button" data-q="lang=de&amp;country=XXX">Unknown country</button>
@@ -47,12 +48,15 @@
         <fieldset>
             <legend>Country</legend>
             <label><input type="radio" name="country" value="CHE"> Switzerland (CHE)</label>
+            <label><input type="radio" name="country" value="DEU"> Germany (DEU)</label>
+            <label><input type="radio" name="country" value="FRA"> France (FRA)</label>
             <label><input type="radio" name="country" value="XXX"> Unknown (XXX, error screen)</label>
         </fieldset>
         <fieldset>
             <legend>Campaign</legend>
             <label><input type="radio" name="campaign" value=""> None (fallback campaign)</label>
-            <label><input type="radio" name="campaign" value="000092"> Mailing Code 000092 (available online)</label>
+            <label><input type="radio" name="campaign" value="000092"> Mailing Code 000092 (Switzerland, available online)</label>
+            <label><input type="radio" name="campaign" value="000090"> Mailing Code 000090 (Germany, available online)</label>
             <label><input type="radio" name="campaign" value="701UC00000mmfN1YAI"> Christmas Appeal Id (not online: fallback)</label>
             <label><input type="radio" name="campaign" value="custom"> Other: <input type="text" name="campaignOther" placeholder="code or Id"></label>
         </fieldset>
@@ -113,9 +117,14 @@
         form.querySelectorAll('.presets button').forEach((b) => b.addEventListener('click', () => load(b.dataset.q)));
 
         //
-        // [C] Notes for the tester: the form decides itself what it shows (CHE settings in the sandbox)
+        // [C] Notes for the tester: the form decides itself what it shows (the country's settings in Salesforce)
         //
         const hints = ['The address only appears when the donor ticks the tax certificate box.'];
+        if (country === 'FRA') hints.push('France offers no tax certificate box.');
+        if (country === 'DEU' || country === 'FRA') {
+            hints.push('Sandbox: Germany and France share the Swiss Stripe test target, so the gift gets country Switzerland in '
+                + 'Salesforce. The amount is in EUR and the gift lands on the German or French fallback campaign.');
+        }
         if (params.get('scenario') === 'organisation') {
             hints.unshift('Organisation gift: on the details screen tick "I am donating on behalf of an organisation" and fill in its name. '
                 + 'Until the Guided Matching ticket is done, the gift still goes to the person; it carries the organisation name and type.');
