@@ -33,7 +33,8 @@
             <button type="button" data-q="lang=fr&amp;country=FRA">France</button>
             <button type="button" data-q="lang=de&amp;country=DEU&amp;campaign=000090&amp;amount=50">Germany: campaign by code + 50</button>
             <button type="button" data-q="lang=fr&amp;campaign=000092&amp;amount=75">Campaign by code + 75</button>
-            <button type="button" data-q="lang=de&amp;campaign=701UC00000mmfN1YAI&amp;amount=100">Campaign not online + 100</button>
+            <button type="button" data-q="lang=de&amp;campaign=701UC00000mmfN1YAI&amp;amount=100">Campaign by Id + 100</button>
+            <button type="button" data-q="lang=de-CH&amp;campaign=000090&amp;amount=25">Campaign of another country (fallback)</button>
             <button type="button" data-q="lang=de&amp;country=XXX">Unknown country</button>
             <button type="button" data-q="lang=de-CH&amp;scenario=organisation">Organisation gift</button>
         </div>
@@ -55,9 +56,9 @@
         <fieldset>
             <legend>Campaign</legend>
             <label><input type="radio" name="campaign" value=""> None (fallback campaign)</label>
-            <label><input type="radio" name="campaign" value="000092"> Mailing Code 000092 (Switzerland, available online)</label>
-            <label><input type="radio" name="campaign" value="000090"> Mailing Code 000090 (Germany, available online)</label>
-            <label><input type="radio" name="campaign" value="701UC00000mmfN1YAI"> Christmas Appeal Id (not online: fallback)</label>
+            <label><input type="radio" name="campaign" value="000092"> Mailing Code 000092 (Switzerland)</label>
+            <label><input type="radio" name="campaign" value="000090"> Mailing Code 000090 (Germany)</label>
+            <label><input type="radio" name="campaign" value="701UC00000mmfN1YAI"> Christmas Appeal Id (Switzerland)</label>
             <label><input type="radio" name="campaign" value="custom"> Other: <input type="text" name="campaignOther" placeholder="code or Id"></label>
         </fieldset>
         <fieldset>
