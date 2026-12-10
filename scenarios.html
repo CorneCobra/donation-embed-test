@@ -134,7 +134,10 @@
         const language = lang.startsWith('fr') ? 'fr' : 'de';
         document.getElementById('current').textContent =
             `Loaded: ${lang} page, country ${country}, campaign ${campaign || '(none)'}, amount ${amount || '(none)'}`;
-        embed({ language, countryCode: country, sitePrefix: PREFIX[lang], campaign, amount });
+        //
+        // [C] Optional ?flow=<API name>: runs another flow version for a spike (the guest needs access to it)
+        const flowApiName = params.get('flow');
+        embed({ language, countryCode: country, sitePrefix: PREFIX[lang], campaign, amount, ...(flowApiName ? { flowApiName } : {}) });
 
         //
         // [C] The embed code a website would use for this choice (placeholders for the per-environment values)
