@@ -33,7 +33,6 @@
             <button type="button" data-q="lang=fr&amp;country=FRA">France</button>
             <button type="button" data-q="lang=de&amp;country=DEU&amp;campaign=000090&amp;amount=50">Germany: campaign by code + 50</button>
             <button type="button" data-q="lang=fr&amp;campaign=000092&amp;amount=75">Campaign by code + 75</button>
-            <button type="button" data-q="lang=de&amp;campaign=701UC00000mmfN1YAI&amp;amount=100">Campaign by Id + 100</button>
             <button type="button" data-q="lang=de-CH&amp;campaign=000090&amp;amount=25">Campaign of another country (fallback)</button>
             <button type="button" data-q="lang=de&amp;country=XXX">Unknown country</button>
             <button type="button" data-q="lang=de-CH&amp;scenario=organisation">Organisation gift</button>
@@ -58,7 +57,6 @@
             <label><input type="radio" name="campaign" value=""> None (fallback campaign)</label>
             <label><input type="radio" name="campaign" value="000092"> Mailing Code 000092 (Switzerland)</label>
             <label><input type="radio" name="campaign" value="000090"> Mailing Code 000090 (Germany)</label>
-            <label><input type="radio" name="campaign" value="701UC00000mmfN1YAI"> Christmas Appeal Id (Switzerland)</label>
             <label><input type="radio" name="campaign" value="custom"> Other: <input type="text" name="campaignOther" placeholder="code or Id"></label>
         </fieldset>
         <fieldset>
@@ -120,15 +118,15 @@
         //
         // [C] Notes for the tester: the form decides itself what it shows (the country's settings in Salesforce)
         //
-        const hints = ['The address only appears when the donor ticks the tax certificate box.'];
+        const hints = ['The address only appears when the donor ticks the tax certificate box or the organisation box.'];
         if (country === 'FRA') hints.push('France offers no tax certificate box.');
         if (country === 'DEU' || country === 'FRA') {
             hints.push('Sandbox: Germany and France share the Swiss Stripe test target, so the gift gets country Switzerland in '
                 + 'Salesforce. The amount is in EUR and the gift lands on the German or French fallback campaign.');
         }
         if (params.get('scenario') === 'organisation') {
-            hints.unshift('Organisation gift: on the details screen tick "I am donating on behalf of an organisation" and fill in its name. '
-                + 'Until the Guided Matching ticket is done, the gift still goes to the person; it carries the organisation name and type.');
+            hints.unshift('Organisation gift: on the details screen tick "I am donating on behalf of an organisation" and fill in its name and address. '
+                + 'The organisation becomes the donor; the person is linked to it as a contact (no tax certificate for an organisation).');
         }
         document.getElementById('hint').textContent = hints.join(' ');
         const language = lang.startsWith('fr') ? 'fr' : 'de';
